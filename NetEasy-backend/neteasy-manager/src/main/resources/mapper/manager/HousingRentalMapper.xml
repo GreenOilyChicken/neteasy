@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neteasy.manager.mapper.HousingRentalMapper">
+    
+    <resultMap type="HousingRental" id="HousingRentalResult">
+        <result property="id"    column="id"    />
+        <result property="title"    column="title"    />
+        <result property="city" column="city"    />
+        <result property="suburb"    column="suburb"    />
+        <result property="address"    column="address"    />
+        <result property="source"    column="source"    />
+        <result property="isInCity"    column="is_in_city"    />
+        <result property="propertyType"    column="property_type"    />
+        <result property="bedrooms"    column="bedrooms"    />
+        <result property="bathrooms"    column="bathrooms"    />
+        <result property="carport"    column="carport"    />
+        <result property="rent"    column="rent"    />
+        <result property="rentalType"    column="rental_type"    />
+        <result property="availableDate"    column="available_date"    />
+        <result property="genderRequirement"    column="gender_requirement"    />
+        <result property="petPolicy"    column="pet_policy"    />
+        <result property="supportingFacility"    column="supporting_facility"    />
+        <result property="surroundingFacility"    column="surrounding_facility"    />
+        <result property="detailedInfo"    column="detailed_info"    />
+        <result property="banner"    column="banner"    />
+        <result property="contactPerson"    column="contact_person"    />
+        <result property="phoneNumber"    column="phone_number"    />
+        <result property="wechat"    column="wechat"    />
+        <result property="qq"    column="qq"    />
+        <result property="email"    column="email"    />
+        <result property="viewCount"    column="view_count"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="status" column="status" />
+    </resultMap>
+
+    <sql id="selectHousingRentalVo">
+        select id, title, city, `status`, suburb, address, source, is_in_city, property_type, bedrooms, bathrooms, carport, rent, rental_type, available_date, gender_requirement, pet_policy, supporting_facility, surrounding_facility, detailed_info, banner, contact_person, phone_number, wechat, qq, email, view_count, create_time, update_time, create_by from housing_rental
+    </sql>
+
+    <select id="selectHousingRentalList" parameterType="HousingRental" resultMap="HousingRentalResult">
+        <include refid="selectHousingRentalVo"/>
+        <where>
+            <if test="city != null and city != ''"> and city = #{city}</if>
+            <if test="title != null  and title != ''"> and title = #{title}</if>
+            <if test="suburb != null  and suburb != ''"> and suburb = #{suburb}</if>
+            <if test="address != null  and address != ''"> and address = #{address}</if>
+            <if test="source != null  and source != ''"> and source = #{source}</if>
+            <if test="isInCity != null "> and is_in_city = #{isInCity}</if>
+            <if test="propertyType != null  and propertyType != ''"> and property_type = #{propertyType}</if>
+            <if test="bedrooms != null "> and bedrooms = #{bedrooms}</if>
+            <if test="bathrooms != null "> and bathrooms = #{bathrooms}</if>
+            <if test="carport != null "> and carport = #{carport}</if>
+            <if test="minRent != null and minRent >= 0">
+                AND rent >= #{minRent}
+            </if>
+            <if test="maxRent != null and maxRent > 0">
+                AND rent &lt; #{maxRent}
+            </if>
+            <if test="rentalType != null  and rentalType != ''"> and rental_type = #{rentalType}</if>
+            <if test="availableDate != null "> and available_date = #{availableDate}</if>
+            <if test="genderRequirement != null  and genderRequirement != ''"> and gender_requirement = #{genderRequirement}</if>
+            <if test="petPolicy != null  and petPolicy != ''"> and pet_policy = #{petPolicy}</if>
+            <if test="supportingFacility != null  and supportingFacility != ''"> and supporting_facility = #{supportingFacility}</if>
+            <if test="surroundingFacility != null  and surroundingFacility != ''"> and surrounding_facility = #{surroundingFacility}</if>
+            <if test="detailedInfo != null  and detailedInfo != ''"> and detailed_info = #{detailedInfo}</if>
+            <if test="banner != null  and banner != ''"> and banner = #{banner}</if>
+            <if test="contactPerson != null  and contactPerson != ''"> and contact_person = #{contactPerson}</if>
+            <if test="phoneNumber != null  and phoneNumber != ''"> and phone_number = #{phoneNumber}</if>
+            <if test="wechat != null  and wechat != ''"> and wechat = #{wechat}</if>
+            <if test="qq != null  and qq != ''"> and qq = #{qq}</if>
+            <if test="email != null  and email != ''"> and email = #{email}</if>
+            <if test="viewCount != null "> and view_count = #{viewCount}</if>
+            <if test="status != null"> and `status` = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectHousingRentalById" parameterType="Long" resultMap="HousingRentalResult">
+        <include refid="selectHousingRentalVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertHousingRental" parameterType="HousingRental" useGeneratedKeys="true" keyProperty="id">
+        insert into housing_rental
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">title,</if>
+            <if test="city != null and city != ''">city,</if>
+            <if test="suburb != null and suburb != ''">suburb,</if>
+            <if test="address != null and address != ''">address,</if>
+            <if test="source != null and source != ''">source,</if>
+            <if test="isInCity != null">is_in_city,</if>
+            <if test="propertyType != null and propertyType != ''">property_type,</if>
+            <if test="bedrooms != null">bedrooms,</if>
+            <if test="bathrooms != null">bathrooms,</if>
+            <if test="carport != null">carport,</if>
+            <if test="rent != null">rent,</if>
+            <if test="rentalType != null and rentalType != ''">rental_type,</if>
+            <if test="availableDate != null">available_date,</if>
+            <if test="genderRequirement != null">gender_requirement,</if>
+            <if test="petPolicy != null">pet_policy,</if>
+            <if test="supportingFacility != null">supporting_facility,</if>
+            <if test="surroundingFacility != null">surrounding_facility,</if>
+            <if test="detailedInfo != null">detailed_info,</if>
+            <if test="banner != null">banner,</if>
+            <if test="contactPerson != null and contactPerson != ''">contact_person,</if>
+            <if test="phoneNumber != null and phoneNumber != ''">phone_number,</if>
+            <if test="wechat != null">wechat,</if>
+            <if test="qq != null">qq,</if>
+            <if test="email != null">email,</if>
+            <if test="viewCount != null">view_count,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="status != null">`status`,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="city != null and city != ''">#{city},</if>
+            <if test="suburb != null and suburb != ''">#{suburb},</if>
+            <if test="address != null and address != ''">#{address},</if>
+            <if test="source != null and source != ''">#{source},</if>
+            <if test="isInCity != null">#{isInCity},</if>
+            <if test="propertyType != null and propertyType != ''">#{propertyType},</if>
+            <if test="bedrooms != null">#{bedrooms},</if>
+            <if test="bathrooms != null">#{bathrooms},</if>
+            <if test="carport != null">#{carport},</if>
+            <if test="rent != null">#{rent},</if>
+            <if test="rentalType != null and rentalType != ''">#{rentalType},</if>
+            <if test="availableDate != null">#{availableDate},</if>
+            <if test="genderRequirement != null">#{genderRequirement},</if>
+            <if test="petPolicy != null">#{petPolicy},</if>
+            <if test="supportingFacility != null">#{supportingFacility},</if>
+            <if test="surroundingFacility != null">#{surroundingFacility},</if>
+            <if test="detailedInfo != null">#{detailedInfo},</if>
+            <if test="banner != null">#{banner},</if>
+            <if test="contactPerson != null and contactPerson != ''">#{contactPerson},</if>
+            <if test="phoneNumber != null and phoneNumber != ''">#{phoneNumber},</if>
+            <if test="wechat != null">#{wechat},</if>
+            <if test="qq != null">#{qq},</if>
+            <if test="email != null">#{email},</if>
+            <if test="viewCount != null">#{viewCount},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="status != null">#{status},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHousingRental" parameterType="HousingRental">
+        update housing_rental
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="city != null and city != ''">city = #{city},</if>
+            <if test="suburb != null and suburb != ''">suburb = #{suburb},</if>
+            <if test="address != null and address != ''">address = #{address},</if>
+            <if test="source != null and source != ''">source = #{source},</if>
+            <if test="isInCity != null">is_in_city = #{isInCity},</if>
+            <if test="propertyType != null and propertyType != ''">property_type = #{propertyType},</if>
+            <if test="bedrooms != null">bedrooms = #{bedrooms},</if>
+            <if test="bathrooms != null">bathrooms = #{bathrooms},</if>
+            <if test="carport != null">carport = #{carport},</if>
+            <if test="rent != null">rent = #{rent},</if>
+            <if test="rentalType != null and rentalType != ''">rental_type = #{rentalType},</if>
+            <if test="availableDate != null">available_date = #{availableDate},</if>
+            <if test="genderRequirement != null">gender_requirement = #{genderRequirement},</if>
+            <if test="petPolicy != null">pet_policy = #{petPolicy},</if>
+            <if test="supportingFacility != null">supporting_facility = #{supportingFacility},</if>
+            <if test="surroundingFacility != null">surrounding_facility = #{surroundingFacility},</if>
+            <if test="detailedInfo != null">detailed_info = #{detailedInfo},</if>
+            <if test="banner != null">banner = #{banner},</if>
+            <if test="contactPerson != null and contactPerson != ''">contact_person = #{contactPerson},</if>
+            <if test="phoneNumber != null and phoneNumber != ''">phone_number = #{phoneNumber},</if>
+            <if test="wechat != null">wechat = #{wechat},</if>
+            <if test="qq != null">qq = #{qq},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="viewCount != null">view_count = #{viewCount},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="status != null">`status` = #{status},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHousingRentalById" parameterType="Long">
+        delete from housing_rental where id = #{id}
+    </delete>
+
+    <delete id="deleteHousingRentalByIds" parameterType="String">
+        delete from housing_rental where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

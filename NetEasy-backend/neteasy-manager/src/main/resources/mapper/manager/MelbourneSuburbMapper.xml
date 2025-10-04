@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neteasy.manager.mapper.MelbourneSuburbMapper">
+    
+    <resultMap type="MelbourneSuburb" id="MelbourneSuburbResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="isActive"    column="is_active"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectMelbourneSuburbVo">
+        select id, name, is_active, create_time, update_time from melbourne_suburb
+    </sql>
+
+    <select id="selectMelbourneSuburbList" parameterType="MelbourneSuburb" resultMap="MelbourneSuburbResult">
+        <include refid="selectMelbourneSuburbVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="isActive != null "> and is_active = #{isActive}</if>
+        </where>
+    </select>
+    
+    <select id="selectMelbourneSuburbById" parameterType="Long" resultMap="MelbourneSuburbResult">
+        <include refid="selectMelbourneSuburbVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectMelbourneSuburbListOnlyName" resultType="java.lang.String">
+        select name from melbourne_suburb
+        where is_active = 1
+        order by name
+    </select>
+
+    <insert id="insertMelbourneSuburb" parameterType="MelbourneSuburb" useGeneratedKeys="true" keyProperty="id">
+        insert into melbourne_suburb
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">name,</if>
+            <if test="isActive != null">is_active,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="isActive != null">#{isActive},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMelbourneSuburb" parameterType="MelbourneSuburb">
+        update melbourne_suburb
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="isActive != null">is_active = #{isActive},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMelbourneSuburbById" parameterType="Long">
+        delete from melbourne_suburb where id = #{id}
+    </delete>
+
+    <delete id="deleteMelbourneSuburbByIds" parameterType="String">
+        delete from melbourne_suburb where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neteasy.manager.mapper.ServiceUserMapper">
+
+    <resultMap id="UserPostVo" type="UserPostVo">
+        <result property="title" column="title" />
+        <result property="serviceType" column="service_type" />
+        <result property="viewCount" column="view_count" />
+        <result property="commentCount" column="comment_count" />
+        <result property="updateTime" column="update_time" />
+        <result property="status" column="status" />
+    </resultMap>
+
+    <select id="getPostsByUserId" resultMap="UserPostVo">
+        SELECT id,title,
+               '房屋租赁' AS service_type,
+               view_count,
+               (SELECT COUNT(*) FROM service_comment
+                WHERE post_id = hr.id
+                  AND post_type = '房屋租赁'
+                  AND is_deleted = 0
+                  AND status = 1
+                  AND parent_id IS NULL) AS comment_count,
+               update_time,
+               status as status_temp,
+               CASE status WHEN 1 THEN '已上线' ELSE '已下线' END AS status
+        FROM housing_rental hr
+        WHERE create_by = #{userId}
+
+        UNION ALL
+
+        SELECT id,title,
+               '求职招聘' AS service_type,
+               view_count,
+               (SELECT COUNT(*) FROM service_comment
+                WHERE post_id = jr.id
+                  AND post_type = '求职招聘'
+                  AND is_deleted = 0
+                  AND status = 1
+                  AND parent_id IS NULL) AS comment_count,
+               update_time,
+               status as status_temp,
+               CASE status WHEN 1 THEN '已上线' ELSE '已下线' END AS status
+        FROM job_recruitment jr
+        WHERE create_by = #{userId}
+
+        UNION ALL
+
+        SELECT id,title,
+               '车辆交易' AS service_type,
+               view_count,
+               (SELECT COUNT(*) FROM service_comment
+                WHERE post_id = cd.id
+                  AND post_type = '车辆交易'
+                  AND is_deleted = 0
+                  AND status = 1
+                  AND parent_id IS NULL) AS comment_count,
+               update_time,
+               status as status_temp,
+               CASE status WHEN 1 THEN '已上线' ELSE '已下线' END AS status
+        FROM car_deal cd
+        WHERE create_by = #{userId}
+
+        UNION ALL
+
+        SELECT id,title,
+               '生活服务' AS service_type,
+               view_count,
+               (SELECT COUNT(*) FROM service_comment
+                WHERE post_id = ls.id
+                  AND post_type = '生活服务'
+                  AND is_deleted = 0
+                  AND status = 1
+                  AND parent_id IS NULL) AS comment_count,
+               update_time,
+               status as status_temp,
+               CASE status WHEN 1 THEN '已上线' ELSE '已下线' END AS status
+        FROM life_service ls
+        WHERE create_by = #{userId}
+
+        UNION ALL
+
+        SELECT id,title,
+               '超级市场' AS service_type,
+               view_count,
+               (SELECT COUNT(*) FROM service_comment
+                WHERE post_id = sm.id
+                  AND post_type = '超级市场'
+                  AND is_deleted = 0
+                  AND status = 1
+                  AND parent_id IS NULL) AS comment_count,
+               update_time,
+               status as status_temp,
+               CASE status WHEN 1 THEN '已上线' ELSE '已下线' END AS status
+        FROM supermarket sm
+        WHERE create_by = #{userId}
+
+        ORDER BY status_temp DESC, update_time DESC
+    </select>
+</mapper>

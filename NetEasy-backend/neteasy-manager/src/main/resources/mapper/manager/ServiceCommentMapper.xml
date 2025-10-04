@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neteasy.manager.mapper.ServiceCommentMapper">
+    
+    <resultMap type="ServiceComment" id="ServiceCommentResult">
+        <result property="id"    column="id"    />
+        <result property="postId"    column="post_id"    />
+        <result property="postType"    column="post_type"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="content"    column="content"    />
+        <result property="mentionIds"    column="mention_ids"    />
+        <result property="imageUrl"    column="image_url"    />
+        <result property="status"    column="status"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectServiceCommentVo">
+        select id, post_id, post_type, parent_id, user_id, content, mention_ids, image_url, status, is_deleted, create_time, update_time from service_comment
+    </sql>
+
+    <select id="selectServiceCommentList" parameterType="ServiceComment" resultMap="ServiceCommentResult">
+        <include refid="selectServiceCommentVo"/>
+        <where>  
+            <if test="postId != null "> and post_id = #{postId}</if>
+            <if test="postType != null  and postType != ''"> and post_type = #{postType}</if>
+            <if test="parentId != null "> and parent_id = #{parentId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="mentionIds != null  and mentionIds != ''"> and mention_ids = #{mentionIds}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
+        </where>
+    </select>
+    
+    <select id="selectServiceCommentById" parameterType="Long" resultMap="ServiceCommentResult">
+        <include refid="selectServiceCommentVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertServiceComment" parameterType="ServiceComment" useGeneratedKeys="true" keyProperty="id">
+        insert into service_comment
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="postId != null">post_id,</if>
+            <if test="postType != null">post_type,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="content != null">content,</if>
+            <if test="mentionIds != null">mention_ids,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="status != null">status,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="postId != null">#{postId},</if>
+            <if test="postType != null">#{postType},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="content != null">#{content},</if>
+            <if test="mentionIds != null">#{mentionIds},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="status != null">#{status},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateServiceComment" parameterType="ServiceComment">
+        update service_comment
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="postId != null">post_id = #{postId},</if>
+            <if test="postType != null">post_type = #{postType},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="mentionIds != null">mention_ids = #{mentionIds},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteServiceCommentById" parameterType="Long">
+        delete from service_comment where id = #{id}
+    </delete>
+
+    <delete id="deleteServiceCommentByIds" parameterType="String">
+        delete from service_comment where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 前台评论列表查询 -->
+    <resultMap id="CommentVOResult" type="com.neteasy.manager.domain.vo.CommentVO">
+        <result property="id" column="id"/>
+        <result property="postId" column="post_id"/>
+        <result property="postType" column="post_type"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="userAvatar" column="user_avatar"/>
+        <result property="content" column="content"/>
+        <result property="imageUrl" column="image_url"/>
+        <result property="likeCount" column="like_count"/>
+        <result property="replyCount" column="reply_count"/>
+        <result property="isLiked" column="is_liked"/>
+        <result property="isAuthor" column="is_author"/>
+        <result property="createTime" column="create_time"/>
+        <collection property="replies" ofType="com.neteasy.manager.domain.vo.ReplyVO"
+                    column="{parentId=id,currentUserId=current_user_id}" 
+                    select="selectReplyList"/>
+    </resultMap>
+
+    <resultMap id="ReplyVOResult" type="com.neteasy.manager.domain.vo.ReplyVO">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="userAvatar" column="user_avatar"/>
+        <result property="replyToUserId" column="reply_to_user_id"/>
+        <result property="replyToUserName" column="reply_to_user_name"/>
+        <result property="content" column="content"/>
+        <result property="likeCount" column="like_count"/>
+        <result property="isLiked" column="is_liked"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectFrontCommentList" resultMap="CommentVOResult">
+        SELECT 
+            sc.id,
+            sc.post_id,
+            sc.post_type,
+            sc.parent_id,
+            sc.user_id,
+            su.nick_name as user_name,
+            su.avatar as user_avatar,
+            sc.content,
+            sc.image_url,
+            (SELECT COUNT(*) FROM like_service_comment WHERE comment_id = sc.id) as like_count,
+            (SELECT COUNT(*) FROM service_comment WHERE parent_id = sc.id AND is_deleted = 0) as reply_count,
+            <choose>
+                <when test="userId != null">
+                    CASE WHEN EXISTS(SELECT 1 FROM like_service_comment WHERE comment_id = sc.id AND user_id = #{userId}) 
+                         THEN 1 ELSE 0 END as is_liked,
+                    #{userId} as current_user_id,
+                </when>
+                <otherwise>
+                    0 as is_liked,
+                    NULL as current_user_id,
+                </otherwise>
+            </choose>
+            0 as is_author,
+            sc.create_time
+        FROM service_comment sc
+        LEFT JOIN sys_user su ON sc.user_id = su.user_id
+        WHERE sc.post_id = #{postId}
+          AND sc.post_type = #{postType}
+          AND sc.parent_id IS NULL
+          AND sc.is_deleted = 0
+          AND sc.status = 1
+        ORDER BY sc.create_time DESC
+    </select>
+
+    <select id="selectReplyList" resultMap="ReplyVOResult">
+        SELECT 
+            sc.id,
+            sc.user_id as user_id,
+            su1.nick_name as user_name,
+            su1.avatar as user_avatar,
+            parent_sc.user_id as reply_to_user_id,
+            su2.nick_name as reply_to_user_name,
+            sc.content,
+            (SELECT COUNT(*) FROM like_service_comment WHERE comment_id = sc.id) as like_count,
+            <choose>
+                <when test="currentUserId != null">
+                    CASE WHEN EXISTS(SELECT 1 FROM like_service_comment WHERE comment_id = sc.id AND user_id = #{currentUserId}) 
+                         THEN 1 ELSE 0 END as is_liked,
+                </when>
+                <otherwise>
+                    0 as is_liked,
+                </otherwise>
+            </choose>
+            sc.create_time
+        FROM service_comment sc
+        LEFT JOIN sys_user su1 ON sc.user_id = su1.user_id
+        LEFT JOIN service_comment parent_sc ON sc.parent_id = parent_sc.id
+        LEFT JOIN sys_user su2 ON parent_sc.user_id = su2.user_id
+        WHERE sc.parent_id = #{parentId}
+          AND sc.is_deleted = 0
+          AND sc.status = 1
+        ORDER BY sc.create_time ASC
+    </select>
+
+    <update id="logicDeleteById" parameterType="Long">
+        UPDATE service_comment 
+        SET is_deleted = 1 
+        WHERE id = #{id}
+    </update>
+
+
+    <select id="selectLikeCount" parameterType="Long" resultType="Integer">
+        SELECT COUNT(*) 
+        FROM like_service_comment 
+        WHERE comment_id = #{commentId}
+    </select>
+
+    <select id="selectReplyCount" parameterType="Long" resultType="Integer">
+        SELECT COUNT(*) 
+        FROM service_comment 
+        WHERE parent_id = #{commentId} 
+          AND is_deleted = 0
+    </select>
+
+    <select id="selectCommentCountByPost" resultType="Integer">
+        SELECT COUNT(*) 
+        FROM service_comment 
+        WHERE post_id = #{postId} 
+          AND post_type = #{postType}
+          AND is_deleted = 0
+          AND status = 1
+          AND parent_id IS NULL
+    </select>
+</mapper>

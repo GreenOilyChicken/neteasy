@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neteasy.manager.mapper.LikeServiceCommentMapper">
+    
+    <resultMap type="LikeServiceComment" id="LikeServiceCommentResult">
+        <result property="id"    column="id"    />
+        <result property="commentId"    column="comment_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectLikeServiceCommentVo">
+        select id, comment_id, user_id, create_time from like_service_comment
+    </sql>
+
+    <select id="selectLikeServiceCommentList" parameterType="LikeServiceComment" resultMap="LikeServiceCommentResult">
+        <include refid="selectLikeServiceCommentVo"/>
+        <where>  
+            <if test="commentId != null "> and comment_id = #{commentId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+        </where>
+    </select>
+    
+    <select id="selectLikeServiceCommentById" parameterType="Long" resultMap="LikeServiceCommentResult">
+        <include refid="selectLikeServiceCommentVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertLikeServiceComment" parameterType="LikeServiceComment" useGeneratedKeys="true" keyProperty="id">
+        insert into like_service_comment
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="commentId != null">comment_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="commentId != null">#{commentId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateLikeServiceComment" parameterType="LikeServiceComment">
+        update like_service_comment
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="commentId != null">comment_id = #{commentId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteLikeServiceCommentById" parameterType="Long">
+        delete from like_service_comment where id = #{id}
+    </delete>
+
+    <delete id="deleteLikeServiceCommentByIds" parameterType="String">
+        delete from like_service_comment where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectByCommentAndUser" resultMap="LikeServiceCommentResult">
+        <include refid="selectLikeServiceCommentVo"/>
+        WHERE comment_id = #{commentId} AND user_id = #{userId}
+    </select>
+
+    <delete id="deleteByCommentAndUser">
+        DELETE FROM like_service_comment 
+        WHERE comment_id = #{commentId} AND user_id = #{userId}
+    </delete>
+</mapper>

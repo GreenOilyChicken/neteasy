@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neteasy.manager.mapper.ServiceConfigMapper">
+    
+    <resultMap type="ServiceConfig" id="ServiceConfigResult">
+        <result property="id"    column="id"    />
+        <result property="alias" column="alias" />
+        <result property="dictLabel"    column="dict_label"    />
+        <result property="dictValue"    column="dict_value"    />
+        <result property="type" column="type"  />
+    </resultMap>
+
+    <resultMap type="ServiceConfigVo" id="ServiceConfigVoResult">
+        <result property="alias" column="alias" />
+        <result property="dictLabel"    column="dict_label"    />
+        <result property="dictValue"    column="dict_value"    />
+    </resultMap>
+
+    <sql id="selectServiceConfigVo">
+        select id, alias, dict_label, dict_value, type from service_config
+    </sql>
+
+    <select id="selectServiceConfigList" parameterType="ServiceConfig" resultMap="ServiceConfigResult">
+        <include refid="selectServiceConfigVo"/>
+        <where>  
+            <if test="alias != null  and alias != ''"> and alias like concat('%', #{alias}, '%')</if>
+            <if test="type != null"> and type = #{type}</if>
+        </where>
+        order by type
+    </select>
+    
+    <select id="selectServiceConfigById" parameterType="Long" resultMap="ServiceConfigResult">
+        <include refid="selectServiceConfigVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectServiceConfigListWithFrontend" parameterType="ServiceConfig" resultMap="ServiceConfigVoResult">
+        select id, alias, dict_label, dict_value, type from service_config
+        <where>
+            <if test="type != null"> and type = #{type}</if>
+            <if test="dictLabel != null"> and dict_label like concat('%', #{dictLabel}, '%')</if>
+        </where>
+        order by id
+    </select>
+
+    <insert id="insertServiceConfig" parameterType="ServiceConfig" useGeneratedKeys="true" keyProperty="id">
+        insert into service_config
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="alias != null and alias != ''">alias,</if>
+            <if test="dictLabel != null and dictLabel != ''">dict_label,</if>
+            <if test="dictValue != null and dictValue != ''">dict_value,</if>
+            <if test="type != null">type,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="alias != null and alias != ''">#{alias},</if>
+            <if test="dictLabel != null and dictLabel != ''">#{dictLabel},</if>
+            <if test="dictValue != null and dictValue != ''">#{dictValue},</if>
+            <if test="type != null">#{type},</if>
+         </trim>
+    </insert>
+
+    <update id="updateServiceConfig" parameterType="ServiceConfig">
+        update service_config
+        <trim prefix="SET" suffixOverrides=",">
+<!--            <if test="dictLabel != null and dictLabel != ''">dict_label = #{dictLabel},</if>-->
+            <if test="alias != null and alias != ''">alias = #{alias},</if>
+            <if test="dictValue != null and dictValue != ''">dict_value = #{dictValue},</if>
+            <if test="type != null">type = #{type},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteServiceConfigById" parameterType="Long">
+        delete from service_config where id = #{id}
+    </delete>
+
+    <delete id="deleteServiceConfigByIds" parameterType="String">
+        delete from service_config where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
